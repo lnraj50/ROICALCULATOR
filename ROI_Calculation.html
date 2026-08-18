@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dirty Data Quality Calculator | B³ Consulting</title>
+<meta name="description" content="Score your CRM data quality across bounce rate, duplicates, missing fields, data age and invalid phones, compare against industry benchmarks, and get a prioritized 30/60/90 cleanup plan." />
+<style>
+  :root{
+    --bg:#f5f7fa; --surface:#ffffff; --surface-2:#eef2f7; --text:#0f1c2e; --muted:#5b6b80;
+    --border:#dbe3ec; --brand:#0b5fff; --brand-soft:#e3edff;
+    --a:#12a150; --b:#5aa832; --c:#e0a100; --d:#e5701a; --f:#d63b3b;
+    --shadow:0 1px 2px rgba(15,28,46,.06),0 8px 24px rgba(15,28,46,.06);
+    --input-yellow:#d4a017; --input-yellow-dark:#b8860b; --input-yellow-text:#1a1500; --input-yellow-focus:#8b6914;
+  }
+  html[data-theme="dark"]{
+    --bg:#0c1219; --surface:#131c26; --surface-2:#1a2531; --text:#e8eef6; --muted:#9aabbe;
+    --border:#26333f; --brand:#5b93ff; --brand-soft:#17263f;
+    --a:#2fd07a; --b:#8bd455; --c:#ffc844; --d:#ff9b52; --f:#ff6b6b;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    --input-yellow:#b8860b; --input-yellow-dark:#9a7b0a; --input-yellow-text:#fffbe6; --input-yellow-focus:#e6c200;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--brand)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header.top{border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:20}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.02em}
+  .brand-logo{height:48px;width:auto;max-width:170px;object-fit:contain;display:block}
+  .brand small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .company-name{font-size:18px;font-weight:800}
+  .company-name sup{font-size:.55em;position:relative;top:-.45em}
+  .btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:9px;
+    padding:9px 14px;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{border-color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .hero{padding:38px 0 22px}
+  .hero h1{font-size:clamp(26px,4vw,40px);margin:0 0 10px;letter-spacing:-.03em}
+  .hero p{margin:0;color:var(--muted);max-width:70ch}
+  .grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:22px;align-items:start;padding-bottom:56px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:22px}
+  .card h2{font-size:15px;margin:0 0 4px;letter-spacing:-.01em}
+  .card .sub{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+  label{display:block;font-size:12.5px;font-weight:600;margin:16px 0 6px}
+  label span{font-weight:500;color:var(--muted)}
+  input[type=number],select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--input-yellow-dark);
+    background:var(--input-yellow);color:var(--input-yellow-text);font-size:14px;font-family:inherit;font-weight:600}
+  input[type=number]:focus,select:focus{outline:2px solid var(--input-yellow-focus);outline-offset:1px;border-color:var(--input-yellow-focus)}
+  input[type=range]{width:100%;accent-color:var(--input-yellow-dark);margin:2px 0 0;height:8px;border-radius:999px;
+    background:var(--input-yellow);border:1px solid var(--input-yellow-dark)}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:var(--input-yellow);border:1px solid var(--input-yellow-dark)}
+  input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:var(--input-yellow);border:1px solid var(--input-yellow-dark)}
+  input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--input-yellow-dark);border:2px solid #fff;cursor:pointer;margin-top:-6px}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--input-yellow-dark);border:2px solid #fff;cursor:pointer}
+  .field{border-bottom:1px dashed var(--border);padding-bottom:12px}
+  .field:last-child{border-bottom:0}
+  .fhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .val{font-size:13px;font-weight:700;color:var(--brand);white-space:nowrap}
+  .bmk{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;gap:10px}
+  .hr{height:1px;background:var(--border);margin:20px 0 4px}
+  .scorewrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .grade{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;display:inline-block}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+  @media(max-width:720px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:13px}
+  .tile b{display:block;font-size:21px;letter-spacing:-.02em}
+  .tile span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  tr.me{background:var(--brand-soft)}
+  tr.me td{font-weight:700}
+  .pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;display:inline-block}
+  .bar{height:9px;border-radius:999px;background:var(--surface-2);overflow:hidden;border:1px solid var(--border)}
+  .bar i{display:block;height:100%;border-radius:999px}
+  .dim{margin-bottom:14px}
+  .dim .row{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;gap:10px}
+  .dim .row em{font-style:normal;color:var(--muted)}
+  .step{border:1px solid var(--border);border-radius:11px;padding:14px;margin-bottom:11px;background:var(--surface-2)}
+  .step h4{margin:0 0 5px;font-size:14px}
+  .step p{margin:0;font-size:13px;color:var(--muted)}
+  .tags{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+  .tag.hi{color:#fff;background:var(--f);border-color:transparent}
+  .tag.med{color:#12202e;background:var(--c);border-color:transparent}
+  .tag.low{color:#fff;background:var(--b);border-color:transparent}
+  .phase{font-size:11.5px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
+  .note{font-size:12px;color:var(--muted);margin-top:14px}
+  .formula{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin:8px 0;
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-x:auto}
+  .method-list{margin:10px 0 0;padding-left:20px}
+  .method-list li{margin:7px 0;font-size:13px;color:var(--muted)}
+  .source{padding:12px 0;border-bottom:1px dashed var(--border)}
+  .source:last-child{border-bottom:0}
+  .source b{display:block;font-size:13px;margin-bottom:3px}
+  .source p{margin:0 0 5px;font-size:12.5px;color:var(--muted)}
+  .callout{background:var(--brand-soft);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:12.5px;margin-top:12px}
+  footer{border-top:1px solid var(--border);padding:22px 0 40px;color:var(--muted);font-size:12.5px}
+  @media print{header.top,.btn,.seg{display:none}.grid{grid-template-columns:1fr}body{background:#fff}
+    input[type=number],select,input[type=range]{background:#fff9e6 !important;color:#000 !important;border-color:#b8860b !important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topbar">
+  <div class="brand">
+    <img class="brand-logo" src="https://b3maconsulting.com/assets/b3-logo-main.jpg" alt="B³ Consulting logo">
+    <div><div class="company-name">B<sup>3</sup> Consulting</div><small>Data Quality Practice</small></div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn" id="theme" type="button">Dark mode</button>
+    <button class="btn primary" type="button" onclick="window.print()">Save / Print report</button>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>Dirty Data Quality Calculator</h1>
+    <p>Enter your record volume and five data-health signals &mdash; email bounce rate, duplicates, missing fields, average data age and invalid phones. Get a benchmark-adjusted quality score for your industry, a dirty-record breakdown, decay projection and a prioritized 30/60/90 cleanup plan.</p>
+  </section>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>1. Your database</h2>
+        <p class="sub">Start with the totals.</p>
+        <label for="industry">Industry</label>
+        <select id="industry"></select>
+        <label for="total">Total records</label>
+        <input id="total" type="number" min="1" step="1" value="50000" />
+        <div class="hr"></div>
+        <h2 style="margin-top:16px">2. Data health signals</h2>
+        <p class="sub">Each slider shows the typical and best-in-class value for your selected industry.</p>
+        <div id="dims"></div>
+      </div>
+
+      <div class="card">
+        <h2>Industry decay profile</h2>
+        <p class="sub" id="decaySub"></p>
+        <div id="decayFacts"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Data quality score</h2>
+        <p class="sub" id="verdictsub">Benchmark-adjusted against your industry.</p>
+        <div class="scorewrap">
+          <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
+            <circle cx="75" cy="75" r="62" fill="none" stroke="var(--surface-2)" stroke-width="15"/>
+            <circle id="dial" cx="75" cy="75" r="62" fill="none" stroke="var(--brand)" stroke-width="15"
+              stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"
+              transform="rotate(-90 75 75)" style="transition:stroke-dashoffset .5s ease"/>
+            <text id="scoreTxt" x="75" y="78" text-anchor="middle" font-size="38" font-weight="700" fill="var(--text)">0</text>
+            <text x="75" y="98" text-anchor="middle" font-size="11" fill="var(--muted)">out of 100</text>
+          </svg>
+          <div style="flex:1;min-width:230px">
+            <div class="grade" id="grade">&mdash;</div>
+            <p id="verdict" style="margin:10px 0 0;font-size:14px"></p>
+          </div>
+        </div>
+
+        <div class="tiles">
+          <div class="tile"><span>Total records</span><b id="tTotal">0</b></div>
+          <div class="tile"><span>Clean records</span><b id="tClean">0</b></div>
+          <div class="tile"><span>Dirty records</span><b id="tDirty">0</b></div>
+          <div class="tile"><span>Dirty rate</span><b id="tRate">0%</b></div>
+        </div>
+        <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+          <div class="tile"><span>Decayed by age</span><b id="tDecayed">0</b></div>
+          <div class="tile"><span>Age-driven decay</span><b id="tDecayRate">0%</b></div>
+          <div class="tile"><span>Records fit to use</span><b id="tUsable">0%</b></div>
+        </div>
+
+        <div class="hr"></div>
+        <h2 style="margin-top:16px">Cost of dirty data &amp; cleanup ROI (USD)</h2>
+        <p class="sub" id="costSub">Cost per dirty record is industry-specific.</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">
+          <div style="flex:1 1 200px">
+            <label for="costRecIn" style="margin-top:0">Cost / dirty record (USD/yr) <span>editable</span></label>
+            <input id="costRecIn" type="number" min="0" step="0.25" />
+            <div class="bmk"><span id="costRecDefault"></span></div>
+          </div>
+          <div style="flex:1 1 200px">
+            <label for="fixRecIn" style="margin-top:0">Cleanup cost / record (USD) <span>editable</span></label>
+            <input id="fixRecIn" type="number" min="0" step="0.05" />
+            <div class="bmk"><span id="fixRecDefault"></span></div>
+          </div>
+          <button class="btn" type="button" id="costReset">Reset to industry defaults</button>
+        </div>
+
+        <div class="tiles">
+          <div class="tile"><span>Cost / dirty record</span><b id="tCostRec">$0</b></div>
+          <div class="tile"><span>Annual cost impact</span><b id="tCostTotal">$0</b></div>
+          <div class="tile"><span>Est. cleanup investment</span><b id="tFix">$0</b></div>
+          <div class="tile"><span>Cleanup ROI</span><b id="tRoi">0%</b></div>
+        </div>
+        <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+          <div class="tile"><span>Recoverable value (yr 1)</span><b id="tRecover">$0</b></div>
+          <div class="tile"><span>Net benefit (yr 1)</span><b id="tNet">$0</b></div>
+          <div class="tile"><span>Payback</span><b id="tPay">&mdash;</b></div>
+        </div>
+        <p class="note"><strong>Please note:</strong> all monetary figures shown here are tentative, indicative estimates based on published industry averages and modelled assumptions. Actual costs, savings and ROI vary by organisation and are subject to change. Use for directional planning only, not as a financial commitment.</p>
+      </div>
+
+      <!-- ADDED: calculation explanation. Existing calculator logic above is unchanged. -->
+      <div class="card">
+        <h2>How these values are calculated</h2>
+        <p class="sub">A transparent view of the formulas already used by this calculator. The worked values below update automatically whenever you change an input.</p>
+
+        <div class="formula">Age-driven decay rate = 1 − (1 − annual industry decay rate)<sup>(average data age ÷ 12)</sup></div>
+        <div class="formula" id="workDecay">Working: —</div>
+
+        <div class="formula">Affected records for a signal = total records × signal rate</div>
+        <div class="formula" id="workSignals">Working: —</div>
+
+        <div class="formula">Estimated unique dirty records = min(total records, largest issue + 45% × sum of the remaining issues)</div>
+        <div class="formula" id="workDirty">Working: —</div>
+
+        <div class="formula">Annual cost impact = estimated unique dirty records × cost per dirty record per year</div>
+        <div class="formula" id="workAnnualCost">Working: —</div>
+
+        <div class="formula">Estimated cleanup investment = max($500, estimated unique dirty records × cleanup cost per record)</div>
+        <div class="formula" id="workCleanup">Working: —</div>
+
+        <div class="formula">Recoverable value (Year 1) = annual cost impact × 70%</div>
+        <div class="formula" id="workRecover">Working: —</div>
+
+        <div class="formula">Net benefit (Year 1) = recoverable value − cleanup investment</div>
+        <div class="formula" id="workNet">Working: —</div>
+
+        <div class="formula">Cleanup ROI % = (net benefit ÷ cleanup investment) × 100</div>
+        <div class="formula" id="workRoi">Working: —</div>
+
+        <div class="formula">Payback months = cleanup investment ÷ (recoverable value ÷ 12)</div>
+        <div class="formula" id="workPayback">Working: —</div>
+
+        <ul class="method-list">
+          <li>The <strong>45% overlap factor</strong> is used to reduce double-counting because the same CRM record can have more than one problem, such as a bad email plus missing fields.</li>
+          <li>The <strong>70% recoverable-share assumption</strong> represents the portion of estimated annual impact considered addressable through cleanup in the original model.</li>
+          <li>The <strong>$500 minimum cleanup investment</strong> prevents very small datasets from producing unrealistically tiny remediation projects.</li>
+          <li>The quality score weights remain unchanged: email bounce 25%, duplicates 22%, missing fields 20%, data age 18%, and invalid phone 15%.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Issue breakdown</h2>
+        <p class="sub">Estimated affected records per signal, against your industry's typical rate.</p>
+        <div id="breakdown"></div>
+      </div>
+
+      <div class="card">
+        <h2>Your metrics vs. industry benchmarks</h2>
+        <p class="sub">Every input compared to the typical and best-in-class value for <b id="indName"></b>.</p>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Metric</th><th>Yours</th><th>Industry typical</th><th>Best in class</th><th>Status</th></tr></thead>
+            <tbody id="metricBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Industry benchmark library</h2>
+        <p class="sub">Typical values by industry. Your row is highlighted.</p>
+        <div id="youbar" style="margin-bottom:18px"></div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Industry</th><th>Bounce</th><th>Duplicates</th><th>Missing</th><th>Data age</th><th>Invalid phone</th><th>Annual decay</th><th>Overall dirty</th></tr></thead>
+            <tbody id="benchBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>If nothing changes</h2>
+        <p class="sub">Projected dirty records using your industry's annual decay rate, assuming no remediation.</p>
+        <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+          <div class="tile"><span>Today</span><b id="p0">0</b></div>
+          <div class="tile"><span>In 12 months</span><b id="p12">0</b></div>
+          <div class="tile"><span>In 24 months</span><b id="p24">0</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recommended next steps</h2>
+        <p class="sub">Triggered by your inputs and sequenced by impact.</p>
+        <div id="steps"></div>
+        <p class="note">Benchmarks are directional ranges compiled from published CRM and data-management research (B2B contact data decays roughly 22&ndash;30% per year). Use them to prioritize, then validate against a sample audit of your own records.</p>
+      </div>
+
+      <!-- ADDED: methodology and source transparency. -->
+      <div class="card">
+        <h2>Methodology &amp; source notes</h2>
+        <p class="sub">What is externally supported, and what is a modelling assumption in this calculator.</p>
+
+        <div class="callout">
+          <strong>Important:</strong> the industry benchmark values, the “Cost / dirty record (USD/yr)” values and the “Cleanup cost / record (USD)” values are embedded directly in this HTML as model defaults. They are not dynamically pulled from a third-party API. The cited research below supports the overall business case and decay/quality concepts, but does not necessarily publish each exact industry-specific number used by this calculator.
+        </div>
+
+        <div class="source">
+          <b>Gartner — cost of poor data quality</b>
+          <p>Gartner has published research highlighting the significant financial impact of poor data quality. This supports treating data-quality problems as a measurable business cost, but it does not create a universal cost-per-dirty-record figure.</p>
+          <a href="https://www.gartner.com/en/data-analytics/topics/data-quality" target="_blank" rel="noopener">Gartner data quality research</a>
+        </div>
+
+        <div class="source">
+          <b>IBM — business impact of poor-quality data</b>
+          <p>IBM discusses the operational and financial consequences of poor data quality and references industry research on the cost of inaccurate or incomplete data.</p>
+          <a href="https://www.ibm.com/think/insights/cost-of-poor-data-quality" target="_blank" rel="noopener">IBM: Cost of poor data quality</a>
+        </div>
+
+        <div class="source">
+          <b>HubSpot — database decay</b>
+          <p>HubSpot has published material indicating that marketing/contact databases naturally decay over time, commonly cited at around 22.5% annually. This supports use of annual decay in the calculator.</p>
+          <a href="https://www.hubspot.com/database-decay" target="_blank" rel="noopener">HubSpot database decay</a>
+        </div>
+
+        <div class="source">
+          <b>Validity — email/database verification</b>
+          <p>Validity discusses ongoing email-database degradation and the need for recurring verification and bulk cleansing.</p>
+          <a href="https://www.validity.com/blog/real-time-vs-bulk-verification/" target="_blank" rel="noopener">Validity verification research</a>
+        </div>
+
+        <div class="source">
+          <b>Experian — duplicates and contact-data quality</b>
+          <p>Experian describes duplicate records and inaccurate contact details as core data-quality issues and provides matching/deduplication guidance.</p>
+          <a href="https://www.experian.com/business/solutions/data-quality/data-deduplication-software" target="_blank" rel="noopener">Experian data deduplication</a>
+        </div>
+
+        <div class="hr"></div>
+        <h2 style="margin-top:16px">Source status of calculator defaults</h2>
+        <ul class="method-list">
+          <li><strong>Industry benchmark library:</strong> embedded model values in the calculator's <code>BENCH</code> JavaScript object. Use as directional assumptions unless independently validated for the client or industry.</li>
+          <li><strong>Cost / dirty record (USD/yr):</strong> embedded industry-specific <code>cost</code> values. These should be treated as B<sup>3</sup> Consulting planning assumptions, not a universal published standard.</li>
+          <li><strong>Cleanup cost / record (USD):</strong> embedded industry-specific <code>fix</code> values. These should be replaced with actual vendor pricing or internal remediation cost when known.</li>
+          <li><strong>Annual decay:</strong> the concept is supported by published CRM/email database research; exact industry-specific percentages in this calculator remain model assumptions.</li>
+          <li><strong>Recommended use:</strong> use the calculator for directional planning, scenario analysis and prioritization, then replace assumptions with organization-specific audit data and actual costs before making a financial commitment.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><div class="wrap">B<sup>3</sup> Consulting &middot; Dirty Data Quality Calculator &middot; Generated <span id="today"></span></div></footer>
+
+<script>
+/* Per-industry benchmarks.
+   typ = typical value, best = best-in-class. Rates in %, age in months.
+   NOTE: These are embedded model assumptions, not a live external data feed. */
+const BENCH = {
+  "Technology / SaaS":          {bounce:[9,2],  dup:[12,4], missing:[24,8],  age:[16,8],  phone:[16,6],  decay:25, dirty:28, cost:14.5, fix:0.85},
+  "Financial Services":         {bounce:[6,1.5],dup:[8,3],  missing:[18,6],  age:[13,6],  phone:[12,5],  decay:18, dirty:22, cost:22.0, fix:1.1},
+  "Healthcare / Life Sciences": {bounce:[7,2],  dup:[11,4], missing:[20,7],  age:[14,7],  phone:[14,5],  decay:20, dirty:24, cost:19.5, fix:1.05},
+  "Manufacturing / Industrial": {bounce:[10,3], dup:[14,5], missing:[27,10], age:[20,10], phone:[19,8],  decay:22, dirty:30, cost:11.0, fix:0.7},
+  "Retail / E-commerce":        {bounce:[12,3], dup:[18,6], missing:[26,9],  age:[15,7],  phone:[20,8],  decay:28, dirty:34, cost:6.5, fix:0.45},
+  "Professional Services":      {bounce:[9,2.5],dup:[12,4], missing:[23,8],  age:[17,8],  phone:[16,6],  decay:24, dirty:27, cost:13.0, fix:0.8},
+  "Agency / Marketing":         {bounce:[13,3], dup:[16,5], missing:[28,10], age:[15,7],  phone:[21,8],  decay:29, dirty:33, cost:9.0, fix:0.6},
+  "Education":                  {bounce:[11,3], dup:[13,5], missing:[24,9],  age:[19,9],  phone:[18,7],  decay:21, dirty:26, cost:7.0, fix:0.5},
+  "Government / Public Sector": {bounce:[8,2.5],dup:[15,5], missing:[29,11], age:[24,12], phone:[17,7],  decay:16, dirty:29, cost:8.5, fix:0.75},
+  "Non-profit":                 {bounce:[14,4], dup:[17,6], missing:[30,11], age:[22,10], phone:[22,9],  decay:26, dirty:32, cost:5.5, fix:0.4},
+  "Hospitality / Travel":       {bounce:[13,3.5],dup:[19,6],missing:[27,10], age:[16,8],  phone:[21,9],  decay:30, dirty:34, cost:6.0, fix:0.45},
+  "Real Estate":                {bounce:[12,3], dup:[16,5], missing:[26,9],  age:[18,9],  phone:[20,8],  decay:27, dirty:33, cost:10.5, fix:0.65},
+  "Telecom / Media":            {bounce:[11,3], dup:[15,5], missing:[25,9],  age:[16,8],  phone:[19,7],  decay:25, dirty:31, cost:9.5, fix:0.6},
+  "Construction / Engineering": {bounce:[10,3], dup:[14,5], missing:[28,10], age:[21,10], phone:[20,8],  decay:23, dirty:31, cost:10.0, fix:0.65},
+  "Logistics / Transportation": {bounce:[10,3], dup:[15,5], missing:[26,9],  age:[18,9],  phone:[19,8],  decay:24, dirty:30, cost:8.0, fix:0.55},
+  "Energy / Utilities":         {bounce:[8,2.5],dup:[12,4], missing:[22,8],  age:[19,9],  phone:[16,6],  decay:19, dirty:27, cost:15.0, fix:0.9},
+  "Insurance":                  {bounce:[7,2],  dup:[10,4], missing:[19,7],  age:[15,7],  phone:[13,5],  decay:19, dirty:24, cost:17.5, fix:0.95},
+  "General / Others":           {bounce:[10,2.5],dup:[14,5],missing:[25,9],  age:[18,9],  phone:[18,7],  decay:23, dirty:29, cost:10.0, fix:0.65}
+};
+
+const DIMS = [
+  {k:"bounce",  label:"Email Bounce Rate",             unit:"%",  max:50, step:.5, w:.25,
+   hint:"Hard bounces, invalid and catch-all addresses in your sendable list."},
+  {k:"dup",     label:"Duplicate Records",             unit:"%",  max:50, step:.5, w:.22,
+   hint:"Same person or company stored more than once."},
+  {k:"missing", label:"Missing / Incomplete Fields",   unit:"%",  max:70, step:1,  w:.20,
+   hint:"Required fields such as email, phone, title, owner or company are blank."},
+  {k:"age",     label:"Average Data Age",              unit:" mo",max:60, step:1,  w:.18,
+   hint:"How long since the average record was created, verified or enriched."},
+  {k:"phone",   label:"Invalid / Disconnected Phones", unit:"%",  max:50, step:.5, w:.15,
+   hint:"Numbers that are malformed, disconnected or route to the wrong person."}
+];
+
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const pc  = n => n.toFixed(1) + "%";
+const num = k => parseFloat($("in_"+k).value) || 0;
+
+const industrySel = $("industry");
+Object.keys(BENCH).forEach(k => industrySel.add(new Option(k,k)));
+industrySel.value = "Professional Services";
+$("today").textContent = new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+
+const START = {bounce:12, dup:14, missing:25, age:18, phone:18};
+$("dims").innerHTML = DIMS.map(d => `
+  <div class="field">
+    <div class="fhead">
+      <label for="in_${d.k}" style="margin-bottom:2px">${d.label}</label>
+      <span class="val" id="v_${d.k}"></span>
+    </div>
+    <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">${d.hint}</div>
+    <input id="in_${d.k}" type="range" min="0" max="${d.max}" step="${d.step}" value="${START[d.k]}" />
+    <div class="bmk"><span id="typ_${d.k}"></span><span id="best_${d.k}"></span></div>
+  </div>`).join("");
+
+function gradeOf(s){
+  if (s>=90) return ["A","Excellent","var(--a)"];
+  if (s>=75) return ["B","Healthy","var(--b)"];
+  if (s>=60) return ["C","At risk","var(--c)"];
+  if (s>=40) return ["D","Poor","var(--d)"];
+  return ["F","Critical","var(--f)"];
+}
+const relColor = r => r<=.6?"var(--a)":r<=1?"var(--b)":r<=1.5?"var(--c)":r<=2?"var(--d)":"var(--f)";
+const relFlag  = r => r<=.6?"Best-in-class territory":r<=1?"Under benchmark":r<=1.5?"Above benchmark":"Far above benchmark";
+
+let costOverride = null, fixOverride = null;
+
+function calc(){
+  const total = Math.max(1, Math.floor(+$("total").value || 0));
+  const ind = industrySel.value, B = BENCH[ind];
+  const v = {}; DIMS.forEach(d => v[d.k] = Math.min(d.max, Math.max(0, num(d.k))));
+
+  DIMS.forEach(d => {
+    const [typ,best] = B[d.k];
+    $("v_"+d.k).textContent = (d.unit === "%" ? v[d.k] + "%" : v[d.k] + " mo");
+    $("typ_"+d.k).textContent  = `Industry typical: ${typ}${d.unit}`;
+    $("best_"+d.k).textContent = `Best in class: ${best}${d.unit}`;
+    const rel = v[d.k] / (typ || 1);
+    $("v_"+d.k).style.color = relColor(rel);
+  });
+
+  const decayRate = 1 - Math.pow(1 - B.decay/100, v.age/12);
+  const decayed = total * decayRate;
+
+  const counts = {
+    bounce: total * v.bounce/100,
+    dup:    total * v.dup/100,
+    missing:total * v.missing/100,
+    phone:  total * v.phone/100,
+    age:    decayed
+  };
+
+  const arr = Object.values(counts);
+  const maxDim = Math.max(...arr), sum = arr.reduce((a,b)=>a+b,0);
+  const uniqueDirty = Math.min(total, maxDim + (sum - maxDim) * 0.45);
+  const dirtyRate = uniqueDirty/total, clean = total - uniqueDirty;
+
+  let score = 0;
+  DIMS.forEach(d => {
+    const [typ,best] = B[d.k], x = v[d.k];
+    let s;
+    if (x <= best) s = 100 - (x/Math.max(best,.001))*10;
+    else if (x <= typ) s = 90 - ((x-best)/Math.max(typ-best,.001))*25;
+    else s = Math.max(0, 65 - ((x-typ)/Math.max(typ,.001))*65);
+    score += d.w * s;
+  });
+
+  score = Math.round(Math.max(0, Math.min(100, score)));
+  const [g,gLabel,gColor] = gradeOf(score);
+  $("dial").style.strokeDashoffset = (2*Math.PI*62)*(1-score/100);
+  $("dial").setAttribute("stroke", gColor);
+  $("scoreTxt").textContent = score;
+
+  const gEl = $("grade");
+  gEl.textContent = `Grade ${g} — ${gLabel}`;
+  gEl.style.background = gColor;
+  gEl.style.color = (g==="C") ? "#12202e" : "#fff";
+
+  const delta = dirtyRate*100 - B.dirty;
+  $("verdict").textContent =
+    `${pc(dirtyRate*100)} of your ${fmt(total)} records are affected by at least one quality issue. That is ` +
+    (Math.abs(delta) < 1 ? "in line with" : (delta < 0 ? pc(-delta)+" better than" : pc(delta)+" worse than")) +
+    ` the ${B.dirty}% typical for ${ind}, where contact data decays about ${B.decay}% per year.`;
+
+  $("verdictsub").textContent = `Benchmark-adjusted for ${ind}.`;
+  $("indName").textContent = ind;
+  $("tTotal").textContent = fmt(total);
+  $("tClean").textContent = fmt(clean);
+  $("tDirty").textContent = fmt(uniqueDirty);
+  $("tRate").textContent = pc(dirtyRate*100);
+  $("tDecayed").textContent = fmt(decayed);
+  $("tDecayRate").textContent = pc(decayRate*100);
+  $("tUsable").textContent = pc((1-dirtyRate)*100);
+
+  const usd = n => "$" + Math.round(n).toLocaleString("en-US");
+  const costIn = $("costRecIn"), fixIn = $("fixRecIn");
+  if (costOverride === null) costIn.value = B.cost.toFixed(2);
+  if (fixOverride === null) fixIn.value  = B.fix.toFixed(2);
+
+  const costPerRecord = Math.max(0, parseFloat(costIn.value) || 0);
+  const fixPerRecord  = Math.max(0, parseFloat(fixIn.value)  || 0);
+  $("costRecDefault").textContent = `Industry default: $${B.cost.toFixed(2)}` + (costOverride !== null ? " (custom value in use)" : "");
+  $("fixRecDefault").textContent  = `Industry default: $${B.fix.toFixed(2)}`  + (fixOverride  !== null ? " (custom value in use)" : "");
+
+  const annualCost = uniqueDirty * costPerRecord;
+  const fixCost = Math.max(500, uniqueDirty * fixPerRecord);
+  const RECOVERY = 0.70;
+  const recovered = annualCost * RECOVERY;
+  const net = recovered - fixCost;
+  const roi = fixCost > 0 ? (net / fixCost) * 100 : 0;
+  const payMonths = recovered > 0 ? (fixCost / (recovered/12)) : null;
+
+  $("tCostRec").textContent   = "$" + costPerRecord.toFixed(2);
+  $("tCostTotal").textContent = usd(annualCost);
+  $("tFix").textContent       = usd(fixCost);
+  $("tRoi").textContent       = (roi>=0?"+":"") + Math.round(roi) + "%";
+  $("tRoi").style.color       = roi >= 0 ? "var(--a)" : "var(--f)";
+  $("tRecover").textContent   = usd(recovered);
+  $("tNet").textContent       = usd(net);
+  $("tPay").textContent       = payMonths === null ? "—" : (payMonths < 1 ? "< 1 month" : payMonths.toFixed(1) + " months");
+  $("costSub").textContent    = `${ind}: ${costOverride !== null ? "your custom rate of" : "about"} $${costPerRecord.toFixed(2)} per dirty record per year, with cleanup priced at $${fixPerRecord.toFixed(2)} per record and 70% of the impact assumed recoverable. Both rates are editable.`;
+
+  /* Dynamic worked calculations — display only; calculator logic is unchanged. */
+  const money2 = n => "$" + Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const n2 = n => Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
+
+  $("workDecay").textContent =
+    `Working: 1 − (1 − ${B.decay/100})^(${v.age}/12) = ${decayRate.toFixed(4)} = ${pc(decayRate*100)}; ` +
+    `${fmt(total)} × ${pc(decayRate*100)} = ${fmt(decayed)} age-decayed records`;
+
+  $("workSignals").textContent =
+    `Working: Bounce ${fmt(total)} × ${v.bounce}% = ${fmt(counts.bounce)}; ` +
+    `Duplicates ${fmt(total)} × ${v.dup}% = ${fmt(counts.dup)}; ` +
+    `Missing ${fmt(total)} × ${v.missing}% = ${fmt(counts.missing)}; ` +
+    `Invalid phone ${fmt(total)} × ${v.phone}% = ${fmt(counts.phone)}; ` +
+    `Age-decayed = ${fmt(counts.age)}`;
+
+  $("workDirty").textContent =
+    `Working: largest issue = ${fmt(maxDim)}; total of all issue counts = ${fmt(sum)}; ` +
+    `min(${fmt(total)}, ${fmt(maxDim)} + 45% × (${fmt(sum)} − ${fmt(maxDim)})) = ${fmt(uniqueDirty)} estimated unique dirty records`;
+
+  $("workAnnualCost").textContent =
+    `Working: ${fmt(uniqueDirty)} × ${money2(costPerRecord)} = ${money2(annualCost)} annual cost impact`;
+
+  const rawCleanup = uniqueDirty * fixPerRecord;
+  $("workCleanup").textContent =
+    `Working: max($500.00, ${fmt(uniqueDirty)} × ${money2(fixPerRecord)} = ${money2(rawCleanup)}) = ${money2(fixCost)}`;
+
+  $("workRecover").textContent =
+    `Working: ${money2(annualCost)} × 70% = ${money2(recovered)}`;
+
+  $("workNet").textContent =
+    `Working: ${money2(recovered)} − ${money2(fixCost)} = ${money2(net)}`;
+
+  $("workRoi").textContent =
+    `Working: (${money2(net)} ÷ ${money2(fixCost)}) × 100 = ${roi.toFixed(1)}%`;
+
+  $("workPayback").textContent =
+    payMonths === null
+      ? `Working: recoverable value is $0.00, so payback cannot be calculated`
+      : `Working: ${money2(fixCost)} ÷ (${money2(recovered)} ÷ 12) = ${payMonths.toFixed(2)} months`;
+
+  $("decaySub").textContent = `${ind}: contact data decays about ${B.decay}% per year.`;
+  $("decayFacts").innerHTML = [12,24,36].map(m => {
+    const dr = (1 - Math.pow(1 - B.decay/100, m/12))*100;
+    return `<div class="dim"><div class="row"><strong>Records unverified for ${m} months</strong><em>${pc(dr)} likely decayed</em></div>
+      <div class="bar"><i style="width:${Math.min(100,dr)}%;background:${relColor(dr/50)}"></i></div></div>`;
+  }).join("") + `<p class="note">Your current average data age of ${v.age} months implies ${pc(decayRate*100)} decay &mdash; roughly ${fmt(decayed)} records.</p>`;
+
+  $("breakdown").innerHTML = DIMS.map(d => {
+    const [typ,best] = B[d.k], x = v[d.k], rel = x/(typ||1);
+    const col = relColor(rel);
+    const shown = d.k === "age" ? `${fmt(counts.age)} decayed · ${x} mo avg age` : `${fmt(counts[d.k])} records · ${x}%`;
+    return `<div class="dim">
+      <div class="row"><strong>${d.label}</strong><em>${shown} <span style="color:${col}">(${relFlag(rel)})</span></em></div>
+      <div class="bar"><i style="width:${Math.min(100, x/d.max*100)}%;background:${col}"></i></div>
+      <div class="row" style="margin-top:4px"><em>Typical ${typ}${d.unit} · Best ${best}${d.unit}</em><em>Weight ${(d.w*100)|0}%</em></div>
+    </div>`;
+  }).join("");
+
+  $("metricBody").innerHTML = DIMS.map(d => {
+    const [typ,best] = B[d.k], x = v[d.k], rel = x/(typ||1), col = relColor(rel);
+    const status = x<=best ? "Best in class" : x<=typ ? "Better than typical" : rel<=1.5 ? "Above benchmark" : "Critical gap";
+    return `<tr><td>${d.label}</td><td><b>${x}${d.unit}</b></td><td>${typ}${d.unit}</td><td>${best}${d.unit}</td>
+      <td><span class="pill" style="background:${col};color:${col==="var(--c)"?"#12202e":"#fff"}">${status}</span></td></tr>`;
+  }).join("");
+
+  const scale = Math.max(dirtyRate*100, B.dirty, 40);
+  const b3 = (val,c,l) => `<div class="row" style="display:flex;justify-content:space-between;font-size:12.5px;margin:0 0 5px"><strong>${l}</strong><em style="color:var(--muted)">${pc(val)}</em></div>
+    <div class="bar" style="margin-bottom:12px"><i style="width:${Math.min(100,val/scale*100)}%;background:${c}"></i></div>`;
+
+  $("youbar").innerHTML = b3(dirtyRate*100, gColor, "Your overall dirty rate")
+    + b3(B.dirty, "var(--muted)", "Industry typical")
+    + b3(B.decay, "var(--d)", "Industry annual decay");
+
+  $("benchBody").innerHTML = Object.entries(BENCH).map(([k,b]) =>
+    `<tr class="${k===ind?"me":""}"><td>${k}</td><td>${b.bounce[0]}%</td><td>${b.dup[0]}%</td><td>${b.missing[0]}%</td>
+     <td>${b.age[0]} mo</td><td>${b.phone[0]}%</td><td>${b.decay}%</td><td>${b.dirty}%</td></tr>`).join("");
+
+  const d12 = Math.min(total, uniqueDirty + clean*B.decay/100);
+  const d24 = Math.min(total, d12 + (total-d12)*B.decay/100);
+  $("p0").textContent = fmt(uniqueDirty);
+  $("p12").textContent = fmt(d12);
+  $("p24").textContent = fmt(d24);
+
+  renderSteps(v, counts, total, B, ind, dirtyRate*100, score);
+}
+
+function renderSteps(v, counts, total, B, ind, dirtyPct, score){
+  const cand = [];
+  const push = (sev, phase, title, body, effort) => cand.push({sev,phase,title,body,effort});
+  const over = k => v[k] > B[k][0];
+  const far  = k => v[k] > B[k][0]*1.5;
+
+  if (over("bounce"))
+    push(far("bounce")?3:2,"0-30 days","Verify and clean the email list",
+      `Your ${v.bounce}% bounce rate is above the ${B.bounce[0]}% typical for ${ind} (best in class ${B.bounce[1]}%), roughly ${fmt(counts.bounce)} undeliverable records. Run full-list syntax plus MX/SMTP verification, suppress hard bounces and catch-alls, then verify at the point of capture so deliverability holds.`,"Low");
+  else push(1,"60-90 days","Protect deliverability",
+      `Bounce rate is ${v.bounce}%, at or under the ${B.bounce[0]}% benchmark. Keep a monthly verification job on new and re-engaged records.`,"Low");
+
+  if (over("dup"))
+    push(far("dup")?3:2,"0-30 days","Run a deduplication and merge pass",
+      `${fmt(counts.dup)} duplicate records (${v.dup}%) sit above the ${B.dup[0]}% typical for ${ind}. Match on normalized email and company domain plus fuzzy name matching, merge with a survivorship rule (most recently engaged record wins), and archive rather than delete.`,"Medium");
+  else push(1,"60-90 days","Keep duplicates in check",
+      `Duplicates are at ${v.dup}%, under the ${B.dup[0]}% benchmark. Schedule a quarterly fuzzy-match scan so it stays there.`,"Low");
+
+  if (over("missing"))
+    push(far("missing")?3:2,"30-60 days","Enforce required fields and backfill gaps",
+      `${fmt(counts.missing)} records (${v.missing}%) are missing required fields versus a ${B.missing[0]}% benchmark. Define a minimum viable record, make those fields required on every capture path (forms, imports, API), then backfill using waterfall enrichment for high-value segments and progressive profiling for the rest.`,"Medium");
+
+  if (over("phone"))
+    push(2,"30-60 days","Validate and normalize phone numbers",
+      `${fmt(counts.phone)} numbers (${v.phone}%) are invalid or disconnected against a ${B.phone[0]}% benchmark. Run line-status validation, normalize to E.164, flag disconnected lines for enrichment, and capture a secondary mobile where possible.`,"Low");
+
+  if (over("age"))
+    push(v.age > B.age[0]*1.5 ? 3 : 2,"30-60 days","Refresh stale records on a fixed cadence",
+      `Your average record is ${v.age} months old versus ${B.age[0]} months typical for ${ind}. At ${B.decay}% annual decay that implies about ${fmt(counts.age)} decayed records. Tier the database by value, re-verify tier 1 every 90 days and the rest annually, and sunset anything unengaged for 24 months.`,"Medium");
+
+  if (dirtyPct > B.dirty)
+    push(3,"0-30 days","Freeze uncontrolled imports",
+      `Your ${pc(dirtyPct)} overall dirty rate is above the ${B.dirty}% norm for ${ind}. Gate every list import behind a staging table with de-dupe, validation and enrichment checks before anything reaches production.`,"Low");
+
+  push(1,"60-90 days","Stand up ongoing data quality governance",
+      `Assign a data owner, publish the quality rules as a one-page standard, and track bounce rate, duplicate rate, completeness, average data age and phone validity on a monthly dashboard so the score is monitored, not rediscovered.`,"Low");
+
+  if (score >= 85)
+    push(1,"0-30 days","Protect a strong position",
+      "Your score is above the healthy line. The priority shifts from cleanup to prevention: lock in validation rules and monitoring so decay doesn't erode the gain.","Low");
+
+  cand.sort((a,b)=>b.sev-a.sev);
+  const order = ["0-30 days","30-60 days","60-90 days"];
+  const tagCls = s => s===3?"hi":s===2?"med":"low";
+  const tagTxt = s => s===3?"High impact":s===2?"Medium impact":"Maintain";
+
+  $("steps").innerHTML = order.map(p => {
+    const items = cand.filter(c=>c.phase===p);
+    if (!items.length) return "";
+    return `<div class="phase">${p}</div>` + items.map(c =>
+      `<div class="step"><h4>${c.title}</h4><p>${c.body}</p>
+        <div class="tags"><span class="tag ${tagCls(c.sev)}">${tagTxt(c.sev)}</span><span class="tag">Effort: ${c.effort}</span></div></div>`).join("");
+  }).join("");
+}
+
+const themeBtn = $("theme");
+const applyTheme = t => {
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === "dark" ? "Light mode" : "Dark mode";
+  try{ localStorage.setItem("b3ma-theme", t); }catch(e){}
+  calc();
+};
+
+themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+let saved = null; try{ saved = localStorage.getItem("b3ma-theme"); }catch(e){}
+applyTheme(saved || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+$("costRecIn").addEventListener("input", () => { costOverride = $("costRecIn").value; });
+$("fixRecIn").addEventListener("input",  () => { fixOverride = $("fixRecIn").value; });
+$("costReset").addEventListener("click", () => {
+  costOverride = null; fixOverride = null;
+  $("costRecIn").value = ""; $("fixRecIn").value = "";
+  calc();
+});
+
+document.addEventListener("input", e => { if (e.target.matches("input,select")) calc(); });
+industrySel.addEventListener("change", () => {
+  if (costOverride === null) $("costRecIn").value = "";
+  if (fixOverride === null) $("fixRecIn").value = "";
+  calc();
+});
+
+calc();
+</script>
+</body>
+</html>

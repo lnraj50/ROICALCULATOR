@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Quality Score & Cost Dashboard | B³ Consulting</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --text:#132033; --muted:#6c7b8e; --border:#dce4ed;
+  --brand:#15106c; --accent:#0aa7e8; --soft:#eef3f8; --input:#d4a017; --inputDark:#ad8211;
+  --good:#198754; --warn:#d39b18; --bad:#c64032; --shadow:0 10px 28px rgba(22,38,62,.08);
+}
+html[data-theme="dark"]{
+  --bg:#0d141d; --card:#141e29; --text:#edf3f8; --muted:#9fb0c2; --border:#2b3a48;
+  --brand:#8fa3ff; --accent:#39c0ff; --soft:#1c2936; --input:#8a6a09; --inputDark:#d4a017;
+  --good:#35c178; --warn:#e5b64d; --bad:#ff7669; --shadow:0 10px 28px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  line-height:1.45
+}
+.wrap{max-width:1220px;margin:0 auto;padding:0 20px}
+header{background:var(--card);border-bottom:1px solid var(--border)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:118px;height:auto;display:block}
+.brand-name{font-weight:800;font-size:20px}.brand-name sup{font-size:.5em;position:relative;top:-.55em}
+.brand-sub{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.theme-btn{
+  border:1px solid var(--border);background:var(--soft);color:var(--text);
+  border-radius:9px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer
+}
+.theme-btn:hover{border-color:var(--accent)}
+.hero{padding:30px 0 20px}
+.hero h1{margin:0 0 8px;font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
+.hero p{margin:0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:390px minmax(0,1fr);gap:22px;align-items:start;padding-bottom:46px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow);padding:20px}
+.card h2{font-size:16px;margin:0 0 4px}.sub{font-size:12.5px;color:var(--muted);margin:0 0 15px}
+label{display:block;font-size:12.5px;font-weight:700;margin:15px 0 6px}
+select,input[type=number]{
+  width:100%;padding:10px 12px;border:1px solid var(--inputDark);border-radius:9px;
+  background:var(--input);color:#201900;font-weight:700;font-size:14px
+}
+.field{border-bottom:1px dashed var(--border);padding:12px 0}.field:last-child{border-bottom:0}
+.fhead{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.val{font-size:13px;font-weight:800;color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--inputDark)}
+.bmk{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.dashboard{display:grid;gap:22px}
+.score-card{display:grid;grid-template-columns:180px minmax(0,1fr);gap:26px;align-items:center}
+@media(max-width:620px){.score-card{grid-template-columns:1fr;text-align:center}}
+.grade{display:inline-block;padding:5px 11px;border-radius:999px;color:#fff;font-size:12px;font-weight:800;margin-bottom:8px}
+.score-copy h3{margin:0 0 7px;font-size:22px}.score-copy p{margin:0;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:15px}
+.kpi span{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.055em}
+.kpi b{display:block;margin-top:5px;font-size:23px;letter-spacing:-.03em}
+.cost-head{display:flex;justify-content:space-between;gap:14px;align-items:end;flex-wrap:wrap;margin-bottom:15px}
+.cost-head h2{font-size:18px}
+.small-note{font-size:11.5px;color:var(--muted);max-width:64ch}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:720px){.summary-grid{grid-template-columns:1fr}}
+.summary-item{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px}
+.summary-item span{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.055em}
+.summary-item b{display:block;margin-top:4px;font-size:20px}
+.result-summary{font-size:14px;margin:0;color:var(--text)}
+.drivers{display:grid;gap:10px;margin-top:10px}
+.driver{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;background:var(--soft);border:1px solid var(--border);border-radius:10px}
+.driver strong{font-size:13px}.driver span{font-size:12px;color:var(--muted);text-align:right}
+.status-pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;color:#fff}
+footer{border-top:1px solid var(--border);padding:22px 0 34px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div class="brand">
+      <img src="https://b3maconsulting.com/assets/b3-logo-main.jpg" alt="B³ Consulting logo">
+      <div>
+        <div class="brand-name">B<sup>3</sup> Consulting</div>
+        <div class="brand-sub">Data Quality Dashboard</div>
+      </div>
+    </div>
+    <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle light and dark mode">Dark mode</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Data Quality Score & Cost Dashboard</h1>
+    <p>Enter your database size and data-health signals to see the quality score and overall dirty-data cost impact.</p>
+  </section>
+
+  <div class="layout">
+    <section class="card">
+      <h2>1. Your database</h2>
+      <p class="sub">Select the industry and total record volume.</p>
+
+      <label for="industry">Industry</label>
+      <select id="industry"></select>
+
+      <label for="total">Total records</label>
+      <input id="total" type="number" min="1" step="1" value="50000">
+
+      <h2 style="margin-top:24px">2. Data health signals</h2>
+      <p class="sub">Adjust the five quality inputs.</p>
+      <div id="dims"></div>
+    </section>
+
+    <section class="dashboard">
+      <div class="card score-card">
+        <svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true">
+          <circle cx="85" cy="85" r="68" fill="none" stroke="var(--soft)" stroke-width="16"/>
+          <circle id="dial" cx="85" cy="85" r="68" fill="none" stroke="var(--accent)" stroke-width="16"
+            stroke-linecap="round" stroke-dasharray="427.3" stroke-dashoffset="427.3"
+            transform="rotate(-90 85 85)" style="transition:stroke-dashoffset .35s ease"/>
+          <text id="scoreTxt" x="85" y="88" text-anchor="middle" font-size="43" font-weight="800" fill="var(--text)">0</text>
+          <text x="85" y="111" text-anchor="middle" font-size="11" fill="var(--muted)">out of 100</text>
+        </svg>
+
+        <div class="score-copy">
+          <div id="grade" class="grade">—</div>
+          <h3>Data Quality Score</h3>
+          <p id="scoreSummary">—</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Executive Result Summary</h2>
+        <p class="sub">A simple interpretation of the current data-quality and financial results.</p>
+        <p id="executiveSummary" class="result-summary">—</p>
+        <div class="summary-grid">
+          <div class="summary-item"><span>Estimated Dirty Records</span><b id="dirtyRecords">0</b></div>
+          <div class="summary-item"><span>Estimated Dirty Rate</span><b id="dirtyRate">0%</b></div>
+          <div class="summary-item"><span>Overall Status</span><b><span id="overallStatus" class="status-pill">—</span></b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Top Data Quality Drivers</h2>
+        <p class="sub">The three inputs contributing most strongly to the current quality risk.</p>
+        <div id="drivers" class="drivers"></div>
+      </div>
+
+      <div class="card">
+        <div class="cost-head">
+          <div>
+            <h2>Overall Cost</h2>
+            <p class="sub" style="margin-bottom:0">Calculated using the same industry-specific cost and cleanup assumptions from the previous calculator.</p>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><span>Annual Cost Impact</span><b id="annualCost">$0</b></div>
+          <div class="kpi"><span>Est. Cleanup Investment</span><b id="cleanup">$0</b></div>
+          <div class="kpi"><span>Cleanup ROI</span><b id="roi">0%</b></div>
+          <div class="kpi"><span>Recoverable Value (Yr 1)</span><b id="recover">$0</b></div>
+          <div class="kpi"><span>Net Benefit (Yr 1)</span><b id="net">$0</b></div>
+        </div>
+
+        <p class="small-note" id="costNote" style="margin-top:14px"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">B<sup>3</sup> Consulting · Data Quality Score & Cost Dashboard</div></footer>
+
+<script>
+const BENCH = {
+  "Technology / SaaS":          {bounce:[9,2],dup:[12,4],missing:[24,8],age:[16,8],phone:[16,6],decay:25,dirty:28,cost:14.5,fix:0.85},
+  "Financial Services":         {bounce:[6,1.5],dup:[8,3],missing:[18,6],age:[13,6],phone:[12,5],decay:18,dirty:22,cost:22.0,fix:1.1},
+  "Healthcare / Life Sciences": {bounce:[7,2],dup:[11,4],missing:[20,7],age:[14,7],phone:[14,5],decay:20,dirty:24,cost:19.5,fix:1.05},
+  "Manufacturing / Industrial": {bounce:[10,3],dup:[14,5],missing:[27,10],age:[20,10],phone:[19,8],decay:22,dirty:30,cost:11.0,fix:0.7},
+  "Retail / E-commerce":        {bounce:[12,3],dup:[18,6],missing:[26,9],age:[15,7],phone:[20,8],decay:28,dirty:34,cost:6.5,fix:0.45},
+  "Professional Services":      {bounce:[9,2.5],dup:[12,4],missing:[23,8],age:[17,8],phone:[16,6],decay:24,dirty:27,cost:13.0,fix:0.8},
+  "Agency / Marketing":         {bounce:[13,3],dup:[16,5],missing:[28,10],age:[15,7],phone:[21,8],decay:29,dirty:33,cost:9.0,fix:0.6},
+  "Education":                  {bounce:[11,3],dup:[13,5],missing:[24,9],age:[19,9],phone:[18,7],decay:21,dirty:26,cost:7.0,fix:0.5},
+  "Government / Public Sector": {bounce:[8,2.5],dup:[15,5],missing:[29,11],age:[24,12],phone:[17,7],decay:16,dirty:29,cost:8.5,fix:0.75},
+  "Non-profit":                 {bounce:[14,4],dup:[17,6],missing:[30,11],age:[22,10],phone:[22,9],decay:26,dirty:32,cost:5.5,fix:0.4},
+  "Hospitality / Travel":       {bounce:[13,3.5],dup:[19,6],missing:[27,10],age:[16,8],phone:[21,9],decay:30,dirty:34,cost:6.0,fix:0.45},
+  "Real Estate":                {bounce:[12,3],dup:[16,5],missing:[26,9],age:[18,9],phone:[20,8],decay:27,dirty:33,cost:10.5,fix:0.65},
+  "Telecom / Media":            {bounce:[11,3],dup:[15,5],missing:[25,9],age:[16,8],phone:[19,7],decay:25,dirty:31,cost:9.5,fix:0.6},
+  "Construction / Engineering": {bounce:[10,3],dup:[14,5],missing:[28,10],age:[21,10],phone:[20,8],decay:23,dirty:31,cost:10.0,fix:0.65},
+  "Logistics / Transportation": {bounce:[10,3],dup:[15,5],missing:[26,9],age:[18,9],phone:[19,8],decay:24,dirty:30,cost:8.0,fix:0.55},
+  "Energy / Utilities":         {bounce:[8,2.5],dup:[12,4],missing:[22,8],age:[19,9],phone:[16,6],decay:19,dirty:27,cost:15.0,fix:0.9},
+  "Insurance":                  {bounce:[7,2],dup:[10,4],missing:[19,7],age:[15,7],phone:[13,5],decay:19,dirty:24,cost:17.5,fix:0.95},
+  "General / Others":           {bounce:[10,2.5],dup:[14,5],missing:[25,9],age:[18,9],phone:[18,7],decay:23,dirty:29,cost:10.0,fix:0.65}
+};
+
+const DIMS = [
+  {k:"bounce",label:"Email Bounce Rate",unit:"%",max:50,step:.5,w:.25},
+  {k:"dup",label:"Duplicate Records",unit:"%",max:50,step:.5,w:.22},
+  {k:"missing",label:"Missing / Incomplete Fields",unit:"%",max:70,step:1,w:.20},
+  {k:"age",label:"Average Data Age",unit:" mo",max:60,step:1,w:.18},
+  {k:"phone",label:"Invalid / Disconnected Phones",unit:"%",max:50,step:.5,w:.15}
+];
+
+const START={bounce:12,dup:14,missing:25,age:18,phone:18};
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const usd=n=>"$"+Math.round(n).toLocaleString("en-US");
+const pc=n=>n.toFixed(1)+"%";
+
+const industry=$("industry");
+Object.keys(BENCH).forEach(k=>industry.add(new Option(k,k)));
+industry.value="Professional Services";
+
+$("dims").innerHTML=DIMS.map(d=>`
+  <div class="field">
+    <div class="fhead">
+      <label for="in_${d.k}" style="margin:0">${d.label}</label>
+      <span class="val" id="v_${d.k}"></span>
+    </div>
+    <input id="in_${d.k}" type="range" min="0" max="${d.max}" step="${d.step}" value="${START[d.k]}">
+    <div class="bmk">
+      <span id="typ_${d.k}"></span>
+      <span id="best_${d.k}"></span>
+    </div>
+  </div>`).join("");
+
+function gradeOf(s){
+  if(s>=90)return["A","Excellent","#198754"];
+  if(s>=75)return["B","Healthy","#5a9f31"];
+  if(s>=60)return["C","At risk","#d39b18"];
+  if(s>=40)return["D","Poor","#df741d"];
+  return["F","Critical","#c64032"];
+}
+
+function calc(){
+  const total=Math.max(1,Math.floor(+$("total").value||0));
+  const B=BENCH[industry.value];
+  const v={};
+
+  DIMS.forEach(d=>{
+    v[d.k]=parseFloat($("in_"+d.k).value)||0;
+    $("v_"+d.k).textContent=d.unit==="%"?v[d.k]+"%":v[d.k]+" mo";
+    $("typ_"+d.k).textContent=`Typical: ${B[d.k][0]}${d.unit}`;
+    $("best_"+d.k).textContent=`Best: ${B[d.k][1]}${d.unit}`;
+  });
+
+  const decayRate=1-Math.pow(1-B.decay/100,v.age/12);
+  const counts={
+    bounce:total*v.bounce/100,
+    dup:total*v.dup/100,
+    missing:total*v.missing/100,
+    phone:total*v.phone/100,
+    age:total*decayRate
+  };
+
+  const arr=Object.values(counts);
+  const maxDim=Math.max(...arr);
+  const sum=arr.reduce((a,b)=>a+b,0);
+  const uniqueDirty=Math.min(total,maxDim+(sum-maxDim)*0.45);
+  const dirtyRate=uniqueDirty/total;
+
+  let score=0;
+  DIMS.forEach(d=>{
+    const [typ,best]=B[d.k],x=v[d.k];
+    let s;
+    if(x<=best)s=100-(x/Math.max(best,.001))*10;
+    else if(x<=typ)s=90-((x-best)/Math.max(typ-best,.001))*25;
+    else s=Math.max(0,65-((x-typ)/Math.max(typ,.001))*65);
+    score+=d.w*s;
+  });
+
+  score=Math.round(Math.max(0,Math.min(100,score)));
+  const [grade,label,color]=gradeOf(score);
+  const circumference=2*Math.PI*68;
+
+  $("dial").style.strokeDashoffset=circumference*(1-score/100);
+  $("dial").setAttribute("stroke",color);
+  $("scoreTxt").textContent=score;
+  $("grade").textContent=`Grade ${grade} — ${label}`;
+  $("grade").style.background=color;
+  $("scoreSummary").textContent=
+    `${pc(dirtyRate*100)} of the database is estimated to be affected by at least one data-quality issue.`;
+
+  $("dirtyRecords").textContent=fmt(uniqueDirty);
+  $("dirtyRate").textContent=pc(dirtyRate*100);
+
+  let statusText,statusColor;
+  if(score>=90){statusText="Excellent";statusColor="#198754";}
+  else if(score>=75){statusText="Healthy";statusColor="#5a9f31";}
+  else if(score>=60){statusText="At Risk";statusColor="#d39b18";}
+  else if(score>=40){statusText="Poor";statusColor="#df741d";}
+  else{statusText="Critical";statusColor="#c64032";}
+  $("overallStatus").textContent=statusText;
+  $("overallStatus").style.background=statusColor;
+
+  $("executiveSummary").textContent=
+    `Your current data quality score is ${score}/100 (${statusText}). Approximately ${fmt(uniqueDirty)} of ${fmt(total)} records `+
+    `(${pc(dirtyRate*100)}) are estimated to have at least one quality issue. The financial impact and cleanup opportunity shown below `+
+    `are based on the ${industry.value} cost assumptions used by this model.`;
+
+  const driverData=DIMS.map(d=>{
+    const typ=B[d.k][0];
+    const x=v[d.k];
+    const ratio=x/Math.max(typ,.001);
+    const severity=Math.max(0,ratio-1)*d.w;
+    return {label:d.label,x,typ,unit:d.unit,severity,ratio};
+  }).sort((a,b)=>b.severity-a.severity);
+
+  const topDrivers=driverData.slice(0,3);
+  $("drivers").innerHTML=topDrivers.map(d=>{
+    let note;
+    if(d.ratio<=1) note=`Within benchmark (${d.x}${d.unit} vs ${d.typ}${d.unit} typical)`;
+    else note=`${Math.round((d.ratio-1)*100)}% above typical (${d.x}${d.unit} vs ${d.typ}${d.unit})`;
+    return `<div class="driver"><strong>${d.label}</strong><span>${note}</span></div>`;
+  }).join("");
+
+  const annualCost=uniqueDirty*B.cost;
+  const cleanup=Math.max(500,uniqueDirty*B.fix);
+  const recover=annualCost*0.70;
+  const net=recover-cleanup;
+  const roi=cleanup>0?(net/cleanup)*100:0;
+
+  $("annualCost").textContent=usd(annualCost);
+  $("cleanup").textContent=usd(cleanup);
+  $("roi").textContent=(roi>=0?"+":"")+Math.round(roi)+"%";
+  $("roi").style.color=roi>=0?"var(--good)":"var(--bad)";
+  $("recover").textContent=usd(recover);
+  $("net").textContent=usd(net);
+  $("net").style.color=net>=0?"var(--good)":"var(--bad)";
+
+  $("costNote").textContent=
+    `${industry.value} model assumptions: $${B.cost.toFixed(2)} annual impact per dirty record, `+
+    `$${B.fix.toFixed(2)} cleanup cost per dirty record, 70% recoverable value, and a $500 minimum cleanup investment.`;
+}
+
+industry.addEventListener("change",calc);
+$("total").addEventListener("input",calc);
+DIMS.forEach(d=>$("in_"+d.k).addEventListener("input",calc));
+
+const themeToggle=$("themeToggle");
+function applyTheme(theme){
+  document.documentElement.dataset.theme=theme;
+  themeToggle.textContent=theme==="dark"?"Light mode":"Dark mode";
+  try{localStorage.setItem("b3-dashboard-theme",theme);}catch(e){}
+}
+let savedTheme=null;
+try{savedTheme=localStorage.getItem("b3-dashboard-theme");}catch(e){}
+applyTheme(savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+themeToggle.addEventListener("click",()=>{
+  applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+});
+
+calc();
+</script>
+</body>
+</html>
