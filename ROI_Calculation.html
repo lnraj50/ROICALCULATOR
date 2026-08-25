@@ -199,8 +199,8 @@
           <div class="tile"><span>Cleanup ROI</span><b id="tRoi">0%</b></div>
         </div>
         <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
-          <div class="tile"><span>Recoverable value (yr 1)</span><b id="tRecover">$0</b></div>
-          <div class="tile"><span>Net benefit (yr 1)</span><b id="tNet">$0</b></div>
+          <div class="tile"><span>Possible Recoverable Value</span><b id="tRecover">$0</b></div>
+          <div class="tile"><span>Potential Benefit</span><b id="tNet">$0</b></div>
           <div class="tile"><span>Payback</span><b id="tPay">&mdash;</b></div>
         </div>
         <p class="note"><strong>Please note:</strong> all monetary figures shown here are tentative, indicative estimates based on published industry averages and modelled assumptions. Actual costs, savings and ROI vary by organisation and are subject to change. Use for directional planning only, not as a financial commitment.</p>
@@ -226,21 +226,21 @@
         <div class="formula">Estimated cleanup investment = max($500, estimated unique dirty records × cleanup cost per record)</div>
         <div class="formula" id="workCleanup">Working: —</div>
 
-        <div class="formula">Recoverable value (Year 1) = annual cost impact × 70%</div>
+        <div class="formula">Possible Recoverable Value = annual cost impact × 70%</div>
         <div class="formula" id="workRecover">Working: —</div>
 
-        <div class="formula">Net benefit (Year 1) = recoverable value − cleanup investment</div>
+        <div class="formula">Potential Benefit = Possible recoverable value − cleanup investment</div>
         <div class="formula" id="workNet">Working: —</div>
 
-        <div class="formula">Cleanup ROI % = (net benefit ÷ cleanup investment) × 100</div>
+        <div class="formula">Cleanup ROI % = (Potential benefit ÷ cleanup investment) × 100</div>
         <div class="formula" id="workRoi">Working: —</div>
 
-        <div class="formula">Payback months = cleanup investment ÷ (recoverable value ÷ 12)</div>
+        <div class="formula">Payback months = cleanup investment ÷ (Possible recoverable value ÷ 12)</div>
         <div class="formula" id="workPayback">Working: —</div>
 
         <ul class="method-list">
           <li>The <strong>45% overlap factor</strong> is used to reduce double-counting because the same CRM record can have more than one problem, such as a bad email plus missing fields.</li>
-          <li>The <strong>70% recoverable-share assumption</strong> represents the portion of estimated annual impact considered addressable through cleanup in the original model.</li>
+          <li>The <strong>70% Possible recoverable-share assumption</strong> represents the portion of estimated annual impact considered addressable through cleanup in the original model.</li>
           <li>The <strong>$500 minimum cleanup investment</strong> prevents very small datasets from producing unrealistically tiny remediation projects.</li>
           <li>The quality score weights remain unchanged: email bounce 25%, duplicates 22%, missing fields 20%, data age 18%, and invalid phone 15%.</li>
         </ul>
